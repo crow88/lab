@@ -3113,16 +3113,15 @@
                 for (var name in image_url_list) {
                     for (var i in mc.cloth_data[name]) {
                         if (name.indexOf('costume') > -1) {
-                            // breast_size에 따라 적절히 'replace_breast_L' 또는 'replace_breast_S' 포함하도록 수정
-                            if (this.breast_size == 2 || this.breast_size == 3) {
-                                // 'replace_breast_S'는 스킵
-                                if (mc.cloth_data[name][i].name == 'replace_breast_S') continue;
-                                // 'replace_breast_L'는 반드시 포함 (continue 안함)
-                            }
-                            if (this.breast_size == 1 || this.breast_size == 3) {
-                                // 'replace_breast_L'는 스킵
+                            if (this.breast_size == 1) {
+                                // 전부 제외
+                                if (mc.cloth_data[name][i].name == 'replace_breast_S' || mc.cloth_data[name][i].name == 'replace_breast_L') continue;
+                            } else if (this.breast_size == 2) {
+                                // replace_breast_S만 허용, replace_breast_L 제외
                                 if (mc.cloth_data[name][i].name == 'replace_breast_L') continue;
-                                // 'replace_breast_S'는 반드시 포함 (continue 안함)
+                            } else if (this.breast_size == 3) {
+                                // replace_breast_L만 허용, replace_breast_S 제외
+                                if (mc.cloth_data[name][i].name == 'replace_breast_S') continue;
                             }
                         }
                         if (name.indexOf('leg') > -1) {
