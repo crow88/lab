@@ -3018,6 +3018,16 @@
                 document.getElementsByTagName('head')[0].appendChild(image_script);
             };
             MakeCharacter.prototype.imageAlready = function(script_name, alreay_image_data, tempLength) {
+                // Default costumes only: fill a missing S/L sprite before image loading.
+                var defaultCostume = /^costume_(?:[123]_)?(\d+)$/.exec(script_name);
+                if (defaultCostume && Number(defaultCostume[1]) >= 20001 && Number(defaultCostume[1]) <= 20193) {
+                    alreay_image_data = $.extend({}, alreay_image_data);
+                    if (!alreay_image_data.replace_breast_S && alreay_image_data.replace_breast_L) {
+                        alreay_image_data.replace_breast_S = alreay_image_data.replace_breast_L;
+                    } else if (!alreay_image_data.replace_breast_L && alreay_image_data.replace_breast_S) {
+                        alreay_image_data.replace_breast_L = alreay_image_data.replace_breast_S;
+                    }
+                }
                 var tempCloth = new Array();
                 var length = Object.keys(alreay_image_data).length;
                 for (var i in alreay_image_data) {
