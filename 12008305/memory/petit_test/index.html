@@ -3206,7 +3206,7 @@
                 var self = this;
                 var preview = window.localMotionPreview;
                 if (preview && menu.getNow() == 4) {
-                    this.pex = new Pex(preview.data, 'animation2', option);
+                    this.pex = new Pex(localPreviewData(preview), 'animation2', option);
                 } else if (menu.canvasNum() == 5) {
                     this.pex = new Pex(top_petit, menu.getNow() == 1 ? animation0 : 'animation_ch' + this.position, option);
                 } else {
@@ -3236,7 +3236,7 @@
                             setVariable['swf_type'] = self.position;
                             break;
                     }
-                    if (preview) setVariable.swf_type = 0;
+                    if (preview) setVariable.swf_type = preview.group === 'cheer' ? 1 : 0;
                     self.api.setVariables('', setVariable);
                     if (preview && window.localMotionPreview === preview) {
                         var api = self.api, attempts = 0;
@@ -3788,6 +3788,29 @@
         </script>
     </div>
 <script>
+function localPreviewData(preview) {
+    if (preview.group === 'lesson') return preview.data;
+    var data = JSON.parse(JSON.stringify(preview.data));
+    // Match the lesson viewport and single-character anchor.
+    data.Af.nf = [0, 4800, 0, 4000];
+    data.Ii.forEach(function(tag) {
+        if (tag.aj === 26 && tag.name === 'ch' && tag.Mg) {
+            tag.Mg[4] = 180; tag.Mg[5] = 183;
+        }
+        if (tag.aj !== 12 || !tag.Gc) return;
+        var a = tag.Gc;
+        for (var i = 0; i + 3 < a.length; i++) {
+            if (!a[i].fj || a[i].fj[0] !== 'ch' || !a[i+1].fj || !a[i+2].fj || a[i+3].Id !== 35) continue;
+            var prop = a[i+1].fj[0], val = a[i+2].fj[0];
+            // Preserve encoded action lengths and branch offsets.
+            if (prop === '1' && (val === '263' || val === '188')) a[i+2].fj[0] = '183';
+            if (preview.group === 'cheer' && prop === '0' && val === '117') a[i+2].fj[0] = '180';
+        }
+    });
+    return data;
+}
+function afterCheerReaction() {}
+function afterLikeReaction() {}
 $(function(){
  var groups={top:['stay','motion1','motion2_c','motion2_r','motion2_l','motion3','append_motion1','append_motion2','append_motion3'],lesson:['stay','pose1','pose2','pose3','pose4','dash','sing','dance','dance_repeat','glad'],cheer:['stay','cheer_reaction1','cheer_reaction2','cheer_reaction3','like_reaction1','like_reaction2','like_reaction3','like_reaction4','like_reaction4_1','like_reaction4_2','like_reaction4_3']};
  function rebuild(preview){
@@ -3799,7 +3822,7 @@ $(function(){
    $('#zoom_btn_area').toggle(!preview);
  }
  function reset(){if(window.localMotionPreview){rebuild(null);$('#localMotionStatus').text('');}}
- function render(){var group=$('#localMotionGroup').val();var list=$('#localMotionList').empty();$.each(groups[group],function(i,label){ $('<button type="button">').text(label).css({fontSize:'11px',minHeight:'32px',background:'#e6f6ff',border:'1px solid #35a8df',borderRadius:'5px',overflowWrap:'anywhere'}).on('click',function(){var data=group==='top'?window.top_petit:group==='lesson'?window.main_motion:window.cheer_petit;if(!data){$('#localMotionStatus').text('モーションデータがありません');return;} rebuild({data:data,label:label});}).appendTo(list);});}
+ function render(){var group=$('#localMotionGroup').val();var list=$('#localMotionList').empty();$.each(groups[group],function(i,label){ $('<button type="button">').text(label).css({fontSize:'11px',minHeight:'32px',background:'#e6f6ff',border:'1px solid #35a8df',borderRadius:'5px',overflowWrap:'anywhere'}).on('click',function(){var data=group==='top'?window.top_petit:group==='lesson'?window.main_motion:window.cheer_petit;if(!data){$('#localMotionStatus').text('モーションデータがありません');return;} rebuild({data:data,label:label,group:group});}).appendTo(list);});}
  $('#localMotionGroup').on('change',render);render();
  $('#localMotionReset').on('click',reset);
  $('#localMotionPause,#localMotionResume').on('click',function(){if(!window.localMotionPreview)return;var api=mc.character[chara()].api;if(api)api[this.id==='localMotionPause'?'stop':'play']('/ch/c');});
