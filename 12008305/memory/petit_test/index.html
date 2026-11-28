@@ -13840,8 +13840,8 @@ $(function(){
      }
      var host=document.getElementById('animation2'), canvas=document.createElement('canvas');
      // Use logical page pixels, not the PEX backing canvas client dimensions.
-     canvas.width=640; canvas.height=480;
-     canvas.style.cssText='width:320px;height:240px;zoom:1;display:block;';
+     canvas.width=640; canvas.height=500;
+     canvas.style.cssText='width:320px;height:250px;zoom:1;display:block;';
      var hidden=Array.from(host.children).map(function(node){return {node:node,display:node.style.display};});
      var stage=new cj.Stage(canvas), root=new f.lib[f.name](); stage.addChild(root); stage.update();
      var actor=root.cjs000_petit_base, small=c.body_type==2;
@@ -13849,12 +13849,12 @@ $(function(){
      actor.init({small_character_flg:small?1:0,big_character_flg:c.body_type==4?1:0,chara_num:1,chara_order:1,mode:1,motion_act:label,motion_finish_callback:function(){}});
      // MC root uses skewY=180 (horizontal reflection). Keep its facing,
      // but translate in positive stage coordinates for both previews.
-     actor.x=470; actor.y=440; actor.scaleX=actor.scaleY=2.20;
+     actor.x=490; actor.y=486; actor.scaleX=actor.scaleY=2.65;
      actor.visible=true;
      if(effectFactory){
        var effectRoot=new effectFactory.lib.petit_effect();stage.addChild(effectRoot);
        stage.update();var effect=effectRoot.petit_effect;
-       effect.x=470;effect.y=250;effect.scaleX=effect.scaleY=1.6;
+       effect.x=490;effect.y=257;effect.scaleX=effect.scaleY=1.93;
        effect.effect_set({x:0,y:0,effect:label.indexOf('receive')===0?'heart2':'heart',motion_finish_callback:function(){}});
      }
      hidden.forEach(function(el){el.node.style.display='none';});host.appendChild(canvas);
