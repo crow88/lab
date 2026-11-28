@@ -529,7 +529,7 @@
                     </ul>
                 </div>
                 <div id="profile_coordinate" class="jsTabArea area_tab_1">
-                    <div class="in_block no-border area-slide flagAndroid" style="height: 216px; position: relative;">
+                    <div class="in_block no-border local-wardrobe-panel" style="height: 216px; position: relative;">
                         <div class="select_area">
                             <div class="form_area">
                                 <form action="#" name="form1" method="post">
@@ -539,8 +539,8 @@
                             <div class="jsOnBtn param_switch_area">
                             </div>
                         </div>
-                        <div class="area-slide flagAndroid" style="height: 186px; position: relative; overflow: hidden;">
-                            <div class="item_list move-area flagAndroid" id="jsCoordinateList" style="height: auto;min-height: 186px;position: absolute;overflow: auto;">
+                        <div class="local-wardrobe-viewport" style="height: 186px; position: relative; overflow: hidden;">
+                            <div class="item_list local-native-scroll" id="jsCoordinateList" tabindex="0" style="height: 186px;position: relative;overflow-y: auto;overflow-x: hidden;">
                                 <ul>
                                 </ul>
                             </div>
@@ -2006,7 +2006,7 @@
                         $a.on('click',function(){applyLocalCoordinateItem(item,$a);});
                         $('<li>').append($a).appendTo($ul);
                     });
-                    $list.off('.localNativeScroll').on('touchstart.localNativeScroll touchmove.localNativeScroll touchend.localNativeScroll wheel.localNativeScroll mousewheel.localNativeScroll',function(e){e.stopPropagation();});
+                    // Native scrolling: no legacy touch or drag handlers on this list.
                     $list.scrollTop(0);
                 }
                 function localMeta(id) { return $.extend({},LOCAL_CHARACTER_META[id]); }
@@ -2045,7 +2045,7 @@
                     }).catch(function(e){localBusy=false;localStatus('読み込み失敗: '+e);});
                 }
                 window.localWardrobeApply=function(id,type){var item=LOCAL_COORDINATE_ITEMS.filter(function(x){return x[0]===type && x[1]===String(id);})[0];if(item)applyLocalCoordinateItem(item);return false;};
-                $('<style>').text('#jsCoordinateList{position:relative!important;height:186px!important;width:100%!important;overflow-y:auto!important;touch-action:pan-y} #jsCoordinateList .local-coordinate-items{display:flex!important;flex-wrap:wrap;gap:5px;padding:5px;margin:0;list-style:none} #jsCoordinateList .local-coordinate-items li{float:none!important;width:64px;height:80px;margin:0!important;padding:0!important} .local-coordinate-item{width:64px;height:80px;border:2px solid #e8a72d;border-radius:7px;background:white;color:#333;padding:1px;font-size:10px;cursor:pointer} .local-coordinate-item img{display:block;object-fit:contain} .local-coordinate-item._select{border-color:red;box-shadow:0 0 5px red} .local-placeholder{display:flex;height:60px;align-items:center;justify-content:center;background:#e8f4ff;overflow-wrap:anywhere} .local-item-count{padding:3px;font-size:11px} #localWardrobeStatus{font-size:10px;color:#333}').appendTo('head');
+                $('<style>').text('#jsCoordinateList{position:relative!important;height:186px!important;width:100%!important;overflow-y:auto!important;overflow-x:hidden!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;top:0!important;min-height:0!important;box-sizing:border-box} #profile_coordinate .local-wardrobe-viewport{touch-action:pan-y!important} #jsCoordinateList .local-coordinate-item{touch-action:pan-y!important} #jsCoordinateList .local-coordinate-items{display:flex!important;flex-wrap:wrap;gap:5px;padding:5px;margin:0;list-style:none} #jsCoordinateList .local-coordinate-items li{float:none!important;width:64px;height:80px;margin:0!important;padding:0!important} .local-coordinate-item{width:64px;height:80px;border:2px solid #e8a72d;border-radius:7px;background:white;color:#333;padding:1px;font-size:10px;cursor:pointer} .local-coordinate-item img{display:block;object-fit:contain} .local-coordinate-item._select{border-color:red;box-shadow:0 0 5px red} .local-placeholder{display:flex;height:60px;align-items:center;justify-content:center;background:#e8f4ff;overflow-wrap:anywhere} .local-item-count{padding:3px;font-size:11px} #localWardrobeStatus{font-size:10px;color:#333}').appendTo('head');
                 $('.put_back_btn').on('click', function() {
                     $('.jsCoordinateItem._select').removeClass('_select');
                     $(this).addClass('_select');
