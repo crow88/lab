@@ -333,7 +333,7 @@
                         <div class="select_area">
                             <div class="form_area">
                                 <form action="#" name="form1" method="post">
-                                    <select name="item" id="jsCoordinateSort"><option value="all">全て</option><option value="expression">ぷちデレラ</option><option value="hair">ヘアスタイリング</option><option value="costume">コスチューム</option><option value="head">ヘッドアクセサリ</option><option value="hand">ハンドアクセサリ</option><option value="leg">レッグアクセサリ</option></select>
+                                    <select name="item" id="jsCoordinateSort"><option value="expression">ぷちデレラ</option><option value="hair">ヘアスタイリング</option><option value="costume">コスチューム</option><option value="head">ヘッドアクセサリ</option><option value="hand">ハンドアクセサリ</option><option value="leg">レッグアクセサリ</option></select>
                                 </form>
                             </div>
                             <div class="jsOnBtn param_switch_area">
@@ -1951,7 +1951,7 @@
                 var localBusy = false;
                 function localStatus(msg) { $('#localWardrobeStatus').text(msg); }
                 function getCoordinateList(sortId) {
-                    var filter = typeof sortId === 'string' && sortId !== '0' ? sortId : ($('#jsCoordinateSort').val() || 'all');
+                    var filter = typeof sortId === 'string' && sortId !== '0' ? sortId : ($('#jsCoordinateSort').val() || 'expression');
                     localFiltered = LOCAL_COORDINATE_ITEMS.filter(function(x){return filter === 'all' || x[0] === filter;});
                     createCoordinateList();
                     eyeCatch.offCount();
