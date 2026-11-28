@@ -367,20 +367,13 @@
                 
                 </div>
                 <div id="profile_hair" class="jsTabArea area_tab_2" style="display:none">
-                    <div class="in_block area-slide flagAndroid" style="height: 216px; position: relative;">
-                        <div class="area-slide flagAndroid" style="height: 186px; position: relative; overflow: hidden;">
-                            <div class="item_list move-area flagAndroid" id="jsHairstyleList" style="height: auto; min-height: 186px; position: absolute;overflow: auto;">
-                                <ul>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="btn_area">
-                        <a href="#" id="jsHairstyleChange" class="chenge_btn se_022" style="margin:0 auto">
-                            <div></div>
-                        </a>
-                    </div>
-                </div>
+  <div class="in_block no-border" style="height:330px;padding:8px;box-sizing:border-box;overflow:auto">
+    <select id="localMotionGroup" style="width:100%;margin-bottom:8px"><option value="top">通常モーション</option><option value="lesson">レッスン</option><option value="cheer">リアクション</option></select>
+    <div id="localMotionList" style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px"></div>
+    <div style="margin-top:10px;text-align:center"><button type="button" id="localMotionPause">停止</button> <button type="button" id="localMotionResume">再開</button> <button type="button" id="localMotionReset">元に戻す</button></div>
+    <p id="localMotionStatus" style="font-size:11px;text-align:center"></p>
+  </div>
+</div>
                 <div id="profile_episode" class="jsTabArea area_tab_3" style="display:none">
                     <div class="in_block area-slide flagAndroid" style="height: 262px; position: relative;">
                         <div class="voice_check_area">
@@ -659,6 +652,7 @@
         </div>
         <a href='#' id='end_load' style='display:none;'></a>
         <script src='../../js/pex_json/02_change_cloth_motion.js'></script>
+        <script src="../../js/pex_json/04_cheer_petit.js"></script>
         <script src="../../js/pex-petit-1.2.0.js" type="text/javascript"></script>
         <section style="margin-bottom:0">
             <div class="line_type01"></div>
@@ -1716,7 +1710,7 @@
                     $(this).addClass('_on');
                     $('.jsTabArea').hide();
                     $('.' + $(this).attr('name')).show();
-                    if ($(this).hasClass('tab_menu_01')) {
+                    if ($(this).hasClass('tab_menu_01') || this.id === 'jsHair') {
                         $('#main_screen').css('height', '828px').css('background-color', '#fff');
                     } else {
                         $('#main_screen').css('height', '612px').css('background-color', '#fff');
@@ -3207,7 +3201,10 @@
             };
             PetitCharacter.prototype.pexRun = function(option) {
                 var self = this;
-                if (menu.canvasNum() == 5) {
+                var preview = window.localMotionPreview;
+                if (preview && menu.getNow() == 4) {
+                    this.pex = new Pex(preview.data, 'animation2', option);
+                } else if (menu.canvasNum() == 5) {
                     this.pex = new Pex(top_petit, menu.getNow() == 1 ? animation0 : 'animation_ch' + this.position, option);
                 } else {
                     this.pex = new Pex(menu.canvasNum() == 2 ? change_cloth_motion : main_motion, 'animation' + menu.canvasNum(), option);
@@ -3236,7 +3233,23 @@
                             setVariable['swf_type'] = self.position;
                             break;
                     }
+                    if (preview) setVariable.swf_type = 0;
                     self.api.setVariables('', setVariable);
+                    if (preview && window.localMotionPreview === preview) {
+                        var api = self.api, attempts = 0;
+                        function startPreview() {
+                            if (window.localMotionPreview !== preview || self.api !== api) return;
+                            var label = preview.label;
+                            var small = self.body_type == 2;
+                            var ok = false;
+                            try {
+                                ok = (small && api.gotoFrame('/ch/c', label + '_small')) || api.gotoFrame('/ch/c', label);
+                            } catch(e) { console.warn(e); }
+                            if (!ok && ++attempts < 30) return setTimeout(startPreview, 100);
+                            $('#localMotionStatus').text(ok ? label : '再生できません: ' + label);
+                        }
+                        setTimeout(startPreview, 150);
+                    }
                     if (menu.getNow() == 2) {
                         self.runLesson();
                     }
@@ -3771,6 +3784,26 @@
             })();
         </script>
     </div>
+<script>
+$(function(){
+ var groups={top:['stay','motion1','motion2_c','motion2_r','motion2_l','motion3','append_motion1','append_motion2','append_motion3'],lesson:['stay','pose1','pose2','pose3','pose4','dash','sing','dance','dance_repeat','glad'],cheer:['stay','cheer_reaction1','cheer_reaction2','cheer_reaction3','like_reaction1','like_reaction2','like_reaction3','like_reaction4','like_reaction4_1','like_reaction4_2','like_reaction4_3']};
+ function rebuild(preview){
+   if(typeof mc==='undefined'||!mc.character[chara()]||!cloth_ready) return;
+   var c=mc.character[chara()], clothes=c.getFitting();
+   window.localMotionPreview=preview;
+   mc.deletePex(chara()); $('#animation2').empty();
+   c.init(clothes);
+   $('#zoom_btn_area').toggle(!preview);
+ }
+ function reset(){if(window.localMotionPreview){rebuild(null);$('#localMotionStatus').text('');}}
+ function render(){var group=$('#localMotionGroup').val();var list=$('#localMotionList').empty();$.each(groups[group],function(i,label){ $('<button type="button">').text(label).css({fontSize:'11px',minHeight:'32px',background:'#e6f6ff',border:'1px solid #35a8df',borderRadius:'5px',overflowWrap:'anywhere'}).on('click',function(){var data=group==='top'?window.top_petit:group==='lesson'?window.main_motion:window.cheer_petit;if(!data){$('#localMotionStatus').text('モーションデータがありません');return;} rebuild({data:data,label:label});}).appendTo(list);});}
+ $('#localMotionGroup').on('change',render);render();
+ $('#localMotionReset').on('click',reset);
+ $('#localMotionPause,#localMotionResume').on('click',function(){if(!window.localMotionPreview)return;var api=mc.character[chara()].api;if(api)api[this.id==='localMotionPause'?'stop':'play']('/ch/c');});
+ $('.menu_tab a').on('click.localMotion',function(){if(this.id!=='jsHair')reset();});
+ $('#link-petit-profile').on('click.localMotion',function(){window.localMotionPreview=null;});
+});
+</script>
 </body>
 
 </html>
