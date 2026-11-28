@@ -3805,6 +3805,8 @@ function localPreviewData(preview) {
             // Preserve encoded action lengths and branch offsets.
             if (prop === '1' && (val === '263' || val === '188')) a[i+2].fj[0] = '183';
             if (preview.group === 'cheer' && prop === '0' && val === '117') a[i+2].fj[0] = '180';
+            // Reaction timeline explicitly sets X/Y scale to 80 percent.
+            if (preview.group === 'cheer' && (prop === '2' || prop === '3') && val === '80') a[i+2].fj[0] = '100';
         }
     });
     return data;
