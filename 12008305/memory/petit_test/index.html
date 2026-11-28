@@ -14586,14 +14586,18 @@ $(function(){
      f.keys.forEach(function(k){f.images[k]=blank;});
      c.localReplaceData.forEach(function(part){if(part.name&&part.img)f.images[part.name]=part.img;});
      var host=document.getElementById('animation2'), canvas=document.createElement('canvas');
-     var old=host.querySelector('canvas'), w=old&&old.clientWidth||320, h=old&&old.clientHeight||267;
-     canvas.width=640; canvas.height=Math.round(640*h/w); canvas.style.cssText='width:'+w+'px;height:'+h+'px;zoom:1;display:block;';
+     // Use logical page pixels, not the PEX backing canvas client dimensions.
+     canvas.width=640; canvas.height=480;
+     canvas.style.cssText='width:320px;height:240px;zoom:1;display:block;';
      var hidden=Array.from(host.children).map(function(node){return {node:node,display:node.style.display};});
      var stage=new cj.Stage(canvas), root=new f.lib[f.name](); stage.addChild(root); stage.update();
      var actor=root[f.name], small=c.body_type==2 && group==='talk';
      if(small && !["stay_small", "in_walk_small", "walk_loop_small", "nod_small", "nod_smile_small", "happy_small", "joy_small", "light_joy_small", "smile_left_small", "smile_right_small", "question_left_small", "question_right_small", "notice_small", "shout_small", "shock_small", "amazement_small", "angry_small", "trouble_small", "deny_small", "shy_small", "smug_small", "panic_small", "sit_down_small", "stay_sit_small", "nod_sit_small", "nod_smile_sit_small", "happy_sit_small", "joy_sit_small", "light_joy_sit_small", "smile_left_sit_small", "smile_right_sit_small", "shout_sit_small", "shock_sit_small", "amazement_sit_small", "angry_sit_small", "trouble_sit_small", "question_left_sit_small", "question_right_sit_small", "notice_sit_small", "deny_sit_small", "shy_sit_small", "smug_sit_small", "panic_sit_small", "bye_sit_small", "out_small"].includes(label+'_small')) small=false;
      actor.init({small_character_flg:small?1:0,big_character_flg:c.body_type==4?1:0,chara_num:1,chara_order:1,mode:1,motion_act:label,motion_finish_callback:function(){}});
-     actor.x=group==='mc'?-320:320; actor.y=canvas.height*0.82; actor.scaleX=actor.scaleY=1.55;
+     // MC root uses skewY=180 (horizontal reflection). Keep its facing,
+     // but translate in positive stage coordinates for both previews.
+     actor.x=470; actor.y=440; actor.scaleX=actor.scaleY=2.20;
+     actor.visible=true;
      hidden.forEach(function(el){el.node.style.display='none';});host.appendChild(canvas);
      activeCjs={stage:stage,canvas:canvas,hidden:hidden,paused:false};
      activeCjs.timer=setInterval(function(){if(!activeCjs||activeCjs.paused)return;try{stage.update();}catch(e){stopCjs();$('#localMotionStatus').text('재생 오류: '+e.message);}},1000/18);
